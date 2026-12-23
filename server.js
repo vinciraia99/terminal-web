@@ -16,7 +16,6 @@ const ORIGINS = (process.env.ORIGINS || 'http://localhost:8098').split(',')
 const PEERS = (process.env.PROXY_IPS || '').split(',').filter(Boolean)   // il proxy: solo a lui si crede per l'IP del visitatore
 const direct = new net.BlockList()                                 // reti da cui si entra anche senza proxy
 for (const n of (process.env.DIRECT_NET || '').split(',').filter(Boolean)) { const [a, b] = n.split('/'); direct.addSubnet(a, Number(b ?? 32)) }
-const IDLE = 12 * 3600e3                                            // login valido 12 ore dall'ultimo uso
 const here = import.meta.dirname
 
 const files = new Map()
@@ -50,15 +49,17 @@ const tokenOf = req => /(?:^|;\s*)term_s=([\w-]{43})/.exec(req.headers.cookie ||
 function loginOf(req) {
   const t = tokenOf(req), l = t && logins.get(t)
   if (!l) return null
-  if (!l.sockets.size && Date.now() - l.seen > IDLE) { logins.delete(t); return null }
+  if (!l.sockets.size && Date.now() - l.seen > vault.settings().loginMinutes * 60e3) { logins.delete(t); return null }
   l.seen = Date.now()
   return l
 }
-const cookie = (req, v, age) => `term_s=${v}; Path=${BASE}/; HttpOnly; SameSite=Strict; Max-Age=${age}${viaProxy(req) ? '; Secure' : ''}`
+const cookie = (req, v, age) => `term_s=${v}; Path=${BASE}/; HttpOnly; SameSite=Strict${age == null ? '' : '; Max-Age=' + age}${viaProxy(req) ? '; Secure' : ''}`
+// Senza Max-Age il browser butta il cookie quando si chiude. La durata vera la controlla loginOf
+const giveCookie = (req, res, t) => res.setHeader('Set-Cookie', cookie(req, t, vault.settings().loginKeep ? 400 * 86400 : null))
 function newLogin(req, res) {
   const t = crypto.randomBytes(32).toString('base64url')
   logins.set(t, { seen: Date.now(), sockets: new Set() })
-  res.setHeader('Set-Cookie', cookie(req, t, 30 * 86400))
+  giveCookie(req, res, t)
 }
 const dropLogins = keep => { for (const [t, l] of logins) if (l !== keep) { logins.delete(t); for (const s of l.sockets) s.close(4001) } }
 
@@ -72,7 +73,11 @@ async function body(req) {
 const terms = new Terminals(), pool = new Pool()
 
 async function api(req, res, url, name) {
-  if (name === 'state' && req.method === 'GET') return json(res, 200, { setup: !vault.exists(), auth: !!loginOf(req) })
+  if (name === 'state' && req.method === 'GET') {
+    const auth = !!loginOf(req)
+    if (auth) giveCookie(req, res, tokenOf(req))   // così segue le impostazioni appena cambiate
+    return json(res, 200, { setup: !vault.exists(), auth })
+  }
   // Le scritture valgono solo se partono dalla nostra pagina
   if (req.method !== 'GET' && !ORIGINS.includes(req.headers.origin)) return json(res, 403, { error: 'Origine non valida' })
 
@@ -187,7 +192,7 @@ setInterval(() => {
   for (const ws of wss.clients) { if (!ws.alive) ws.terminate(); else { ws.alive = false; ws.ping() } }
 }, 30e3)
 setInterval(() => {
-  terms.sweep(vault.open() ? vault.data().settings.keepMinutes : 60)
+  terms.sweep(vault.settings().keepMinutes)
   for (const [ip, f] of fails) if (f.until && f.until < Date.now() - 86400e3) fails.delete(ip)
 }, 15e3)
 

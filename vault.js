@@ -25,13 +25,15 @@ function write(k, params) {
   try { fs.writeSync(fd, out); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
   fs.renameSync(tmp, FILE)
 }
+// Impostazioni con i valori di base: gli archivi vecchi non hanno tutte le voci
+export const settings = () => ({ keepMinutes: 60, loginMinutes: 360, loginKeep: false, ...state?.settings })
 export const save = () => write(key, kdf)
 
 export async function create(pw) {
   const params = { ...KDF, salt: crypto.randomBytes(16).toString('base64') }
   const k = await derive(pw, params)
   if (exists()) throw new Error('La password principale esiste già')
-  state = { sessions: [], hostKeys: {}, settings: { keepMinutes: 60 } }
+  state = { sessions: [], hostKeys: {}, settings: {} }
   key = k; kdf = params; save()
 }
 

@@ -122,16 +122,24 @@ async function edit(s = {}) {
 // ---- Impostazioni ----
 const UNITS = [[1440, tr('giorni')], [60, tr('ore')], [1, tr('minuti')]]
 async function options() {
-  const k = settings.keepMinutes, u = k ? UNITS.find(([m]) => k % m === 0)[0] : 60
-  const n = h('input', { type: 'number', min: 0, max: 525600, step: 1, required: true, value: k / u }), unit = h('select', { 'aria-label': tr('Unità') }, UNITS.map(([m, t]) => h('option', { value: m }, t)))
-  unit.value = u
+  // Durata: numero e unità. value() la dà in minuti
+  const time = (minutes, min, label) => {
+    const u = minutes ? UNITS.find(([m]) => minutes % m === 0)[0] : 60
+    const n = h('input', { type: 'number', min, max: 525600, step: 1, required: true, value: minutes / u }), unit = h('select', {}, UNITS.map(([m, t]) => h('option', { value: m }, t)))
+    unit.value = u
+    return { el: h('div', { class: 'two' }, field(label, n), field(tr('Unità'), unit)), value: () => n.value * unit.value }
+  }
+  const keep = time(settings.keepMinutes, 0, tr('Terminali attivi a pagina chiusa')), login = time(settings.loginMinutes, 1, tr('Richiedi la password dopo'))
+  const stay = h('input', { type: 'checkbox', checked: settings.loginKeep })
   const font = h('input', { type: 'number', min: 8, max: 32, required: true, value: settings.fontSize })
   // Colori e password hanno una finestra loro: qui solo le voci per aprirle
   const go = (name, label, hint, open) => h('button', { type: 'button', class: 'go', onclick: e => { e.currentTarget.closest('dialog').close(); open() } }, icon(name), h('span', {}, label, h('small', {}, hint)), icon('next'))
   await dialog({ title: tr('Impostazioni'), yes: tr('Salva') }, h('div', {},
-    h('div', { class: 'two' }, field(tr('Terminali attivi a pagina chiusa'), n), field(tr('Unità'), unit)), h('small', {}, tr('Dopo questo tempo senza nessuno collegato, i terminali si chiudono. 0 = subito.')), field(tr('Grandezza del testo'), font, tr('Vale solo per questo browser.')),
+    h('h3', {}, tr('Accesso')), login.el, h('small', {}, tr('Conta da quando chiudi la pagina: finché è aperta non scade.')),
+    h('label', { class: 'check' }, stay, tr('Resta collegato anche se chiudo il browser')),
+    h('h3', {}, tr('Terminali')), keep.el, h('small', {}, tr('Dopo questo tempo senza nessuno collegato, i terminali si chiudono. 0 = subito.')), field(tr('Grandezza del testo'), font, tr('Vale solo per questo browser.')),
     h('div', { class: 'gos' }, go('palette', tr('Colori'), tr('Tema e colori di pagina e terminale'), colorsDialog), go('lock', tr('Cambia password'), tr('Quella con cui entri in questa pagina'), password))),
-  async () => { const size = Number(font.value); settings = { ...await link.call('saveSettings', { keepMinutes: n.value * unit.value }), fontSize: size }; local.set('font', size); tabs.forEach(t => t.view.font?.(settings.fontSize)) })
+  async () => { const size = Number(font.value); settings = { ...await link.call('saveSettings', { keepMinutes: keep.value(), loginMinutes: login.value(), loginKeep: stay.checked }), fontSize: size }; local.set('font', size); await fetch('api/state').catch(() => {}); tabs.forEach(t => t.view.font?.(settings.fontSize)) })
 }
 async function password() {
   const old = h('input', { type: 'password', autocomplete: 'current-password', required: true }), next = h('input', { type: 'password', autocomplete: 'new-password', required: true, minLength: 10 }), again = h('input', { type: 'password', autocomplete: 'new-password', required: true })

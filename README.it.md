@@ -6,15 +6,25 @@ Un client SSH leggero da ospitare in casa e usare dal browser: terminali a sched
 
 ![Terminale](docs/it/terminal.png)
 
-| SFTP | Stato | Colori |
-|---|---|---|
-| ![SFTP](docs/it/files.png) | ![Stato](docs/it/status.png) | ![Colori](docs/it/colours.png) |
+| SFTP | Stato |
+|---|---|
+| ![SFTP](docs/it/files.png) | ![Stato](docs/it/status.png) |
+
+| Colori | Impostazioni |
+|---|---|
+| ![Colori](docs/it/colours.png) | ![Impostazioni](docs/it/settings.png) |
+
+**Da telefono**
+
+| Terminale | SFTP | Menu | Stato |
+|---|---|---|---|
+| ![Terminale](docs/it/phone-terminal.png) | ![SFTP](docs/it/phone-files.png) | ![Menu](docs/it/phone-menu.png) | ![Stato](docs/it/phone-status.png) |
 
 ## Cosa fa
 
 - **SSH** a schede, con le sessioni salvate in gruppi; password, chiave privata o keyboard-interactive (2FA del server)
 - **I terminali restano vivi** se chiudi la pagina o cade la linea, per il tempo che scegli
-- **SFTP**: sfoglia, carica (anche trascinando), scarica, rinomina, elimina, ordina per nome, dimensione o data
+- **SFTP**: sfoglia, carica (anche trascinando), scarica, rinomina, elimina, cambia i permessi (anche a tutto il contenuto di una cartella), ordina per nome, dimensione o data
 - **Schede**: tasto destro (o pressione lunga) per chiuderne una, le altre o tutte
 - **Stato**: tempo di accensione, grafici dal vivo di processore, memoria, rete e temperatura (dove c'è), chi è collegato via SSH e da dove, dischi, processi e servizi in errore, letti via SSH senza installare niente sul server (Linux)
 - **Copia e incolla** con qualsiasi carattere, anche senza HTTPS
@@ -84,6 +94,7 @@ Il proxy deve usare HTTPS: il cookie di accesso rilasciato attraverso di lui è 
 - Sessioni e credenziali sono cifrate in `data/vault.json` (scrypt + AES-256-GCM). La chiave sta solo in memoria: dopo un riavvio bisogna rifare l'accesso.
 - Le password e le chiavi salvate non vengono mai rimandate al browser.
 - La chiave di ogni server si conferma al primo collegamento, con un avviso se cambia.
+- Di base si esce chiudendo il browser, o dopo 6 ore a pagina chiusa: durata e accesso permanente si cambiano in Impostazioni.
 - Dopo 5 password sbagliate l'indirizzo viene bloccato, ogni volta più a lungo.
 - Il container gira senza privilegi e con il file system in sola lettura.
 

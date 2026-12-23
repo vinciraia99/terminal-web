@@ -60,8 +60,9 @@ main { grid-column: 2; grid-row: 2; position: relative; min-width: 0; min-height
 .term { background: var(--term-bg) }
 .screen { flex: 1; min-height: 0; margin: 6px 0 0 8px; overflow: hidden }
 .note { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 32px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; justify-items: center; text-align: center; z-index: 5 }
-.keys { display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: var(--panel); scrollbar-width: none }
-.keys button { min-width: 42px; min-height: 40px; padding: 4px 10px }
+.keys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 6px; background: var(--panel) }
+.keys button { min-width: 0; min-height: 40px; padding: 4px 1px; font-size: min(14px, 3.7vw) }
+@media (max-height: 450px) and (min-width: 560px) { .keys { grid-template-columns: repeat(12, minmax(0, 1fr)) } }
 
 .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line) }
 .path { flex: 1 1 220px; width: auto; font-family: ui-monospace, monospace; font-size: 14px }
@@ -72,7 +73,7 @@ th { position: sticky; top: 0; background: var(--bg); text-align: left; font-siz
 th button { border: 0; padding: 0; font: inherit; color: inherit } th button:hover { background: none; color: var(--text) }
 th[aria-sort=ascending] button::after { content: ' ▲' } th[aria-sort=descending] button::after { content: ' ▼' }
 th[aria-sort=ascending], th[aria-sort=descending] { color: var(--accent) }
-.sort { display: none; width: auto }
+.sort, th .now { display: none } .sort { width: auto }
 td { padding: 2px 12px; border-top: 1px solid var(--panel) }
 tbody tr:hover { background: var(--panel) }
 .num, .date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--dim) }
@@ -81,7 +82,11 @@ tbody tr:hover { background: var(--panel) }
 .name:hover { background: none; text-decoration: underline }
 .name.dir { color: var(--accent) }
 td.acts { text-align: right; white-space: nowrap }
-td.acts button { border-color: transparent; padding: 4px 8px; font-size: 13px }
+td.acts button { padding: 4px 10px; font-size: 13px } td.acts button + button { margin-left: 6px } td.acts button:disabled { cursor: default }
+.when { display: none }
+.perms { margin: 12px 0 4px } .perms th, .perms td { position: static; background: none; border: 0; padding: 4px; text-align: center } .perms tbody th { text-align: left } .perms tbody tr:hover { background: none }
+.perms label { display: block; padding: 6px; cursor: pointer } .perms input { width: 18px; height: 18px; display: block; margin: auto; accent-color: var(--accent) }
+@media (max-width: 960px) { td.acts button span { display: none } td.acts button { padding: 6px 8px } td.acts .icon { margin: 0 } }
 .empty { padding: 20px; color: var(--dim) }
 .empty:empty { display: none }
 .jobs div { display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: var(--panel) }
@@ -142,7 +147,8 @@ dialog h3 { font-size: 15px; margin-top: 16px } summary { cursor: pointer; paddi
   aside { display: flex; flex-direction: column } .list { flex: 1 0 auto }
   .more { display: flex; gap: 8px; position: sticky; bottom: 0; padding: 12px; background: var(--panel); border-top: 1px solid var(--line) } .more button { flex: 1 }
   .charts { grid-template-columns: minmax(0, 1fr) }
-  .date { display: none } .sort { display: block } td, th { padding-inline: 8px }
+  .files .date, .files .num, .files th button { display: none } .files th .now { display: block; padding: 6px 0; color: var(--accent) } th .now::after { content: none !important } .when { display: block; padding-bottom: 6px } .files .name { padding-bottom: 0 } .sort { display: block } td, th { padding-inline: 8px }
+  td.acts button { min-width: 38px; min-height: 38px } td.acts button + button { margin-left: 4px }
   .item .acts button { padding: 6px 10px }
   input, select { font-size: 16px }
 }

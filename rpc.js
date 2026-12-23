@@ -30,6 +30,22 @@ async function removeAll(sftp, p, st) {
   await sftp.rmdir(p)
 }
 
+// Permessi anche al contenuto. I collegamenti si saltano; ai file l'esecuzione va solo se già l'avevano (come X di chmod)
+async function chmodAll(sftp, p, mode, count = { bad: 0 }) {
+  const skip = () => { count.bad++ }
+  // Se chi possiede la cartella poi non potrà più leggerla, prima si fa il contenuto
+  const before = (mode & 0o500) === 0o500
+  if (before) await sftp.chmod(p, mode).catch(skip)
+  for (const { filename, attrs } of await sftp.readdir(p).catch(() => { skip(); return [] })) {
+    const q = path.posix.join(p, filename), special = attrs.mode & 0o7000
+    if (attrs.isSymbolicLink()) continue
+    if (attrs.isDirectory()) await chmodAll(sftp, q, special | mode & 0o777, count)
+    else await sftp.chmod(q, special | mode & (attrs.mode & 0o111 ? 0o777 : 0o666)).catch(skip)
+  }
+  if (!before) await sftp.chmod(p, mode).catch(skip)
+  return count.bad
+}
+
 export function rpc(ws, { terms, pool }) {
   const asks = new Map()
   const send = o => { if (ws.readyState === 1) ws.send(JSON.stringify(o)) }
@@ -40,7 +56,7 @@ export function rpc(ws, { terms, pool }) {
   const withSftp = async (sid, f) => { const { sftp, release } = await pool.sftp(sid, ask); try { return await f(sftp) } finally { release() } }
 
   const api = {
-    init: () => ({ sessions: vault.data().sessions.map(shown), settings: vault.data().settings, terms: terms.list() }),
+    init: () => ({ sessions: vault.data().sessions.map(shown), settings: vault.settings(), terms: terms.list() }),
 
     saveSession(o) {
       const all = vault.data().sessions, old = o.id ? sessionOf(o.id) : null
@@ -68,8 +84,8 @@ export function rpc(ws, { terms, pool }) {
       return d.sessions.map(shown)
     },
     saveSettings(o) {
-      vault.data().settings.keepMinutes = int(o.keepMinutes, 0, 525600, 'Durata')
-      vault.save(); return vault.data().settings
+      vault.data().settings = { ...vault.settings(), keepMinutes: int(o.keepMinutes, 0, 525600, 'Durata'), loginMinutes: int(o.loginMinutes, 1, 525600, 'Durata'), loginKeep: o.loginKeep === true }
+      vault.save(); return vault.settings()
     },
 
     openTerm: (sid, c, r) => terms.open(sid, int(c, 2, 1000, 'Colonne'), int(r, 2, 1000, 'Righe'), ask),
@@ -82,10 +98,11 @@ export function rpc(ws, { terms, pool }) {
 
     ls: (sid, p) => withSftp(sid, async sftp => {
       const dir = await sftp.realpath(p || '.'), list = await sftp.readdir(dir)
-      const out = await Promise.all(list.map(async ({ filename, attrs }) => {
+      const out = await Promise.all(list.map(async ({ filename, longname, attrs }) => {
         const link = attrs.isSymbolicLink()
         const target = link ? await sftp.stat(path.posix.join(dir, filename)).catch(() => null) : attrs
-        return { name: filename, dir: !!target?.isDirectory(), link, size: target?.size ?? 0, time: attrs.mtime, mode: attrs.mode & 0o7777 }
+        const [, , user, group] = link ? [] : String(longname).split(/\s+/)   // i nomi stanno solo nella riga in stile ls -l
+        return { name: filename, dir: !!target?.isDirectory(), link, size: target?.size ?? 0, time: attrs.mtime, mode: target ? target.mode & 0o7777 : null, owner: `${user || target?.uid}:${group || target?.gid}` }
       }))
       return { dir, list: out }
     }),
@@ -93,6 +110,13 @@ export function rpc(ws, { terms, pool }) {
     rename: (sid, a, b) => withSftp(sid, async s => {
       if (await s.lstat(b).then(() => true, () => false)) throw new Error('Esiste già un elemento con questo nome')
       await s.rename(a, b)
+    }),
+    chmod: (sid, p, mode, all) => withSftp(sid, async s => {
+      int(mode, 0, 0o7777, 'Permessi')
+      if (!all) return s.chmod(p, mode).catch(e => { throw e.code === 3 ? new Error('Permesso negato: serve il proprietario o root') : e })
+      if (path.posix.normalize(p) === '/') throw new Error('Non si possono cambiare i permessi di tutto il server')
+      const bad = await chmodAll(s, p, mode)
+      if (bad) throw new Error(`Permessi non cambiati per ${bad} elementi: non sono di questo utente`)
     }),
     remove: (sid, p) => withSftp(sid, s => {
       if (path.posix.normalize(p) === '/') throw new Error('Non si può cancellare la radice')

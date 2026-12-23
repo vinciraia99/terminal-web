@@ -6,15 +6,25 @@ A lightweight, self-hosted SSH client that runs in the browser: terminals in tab
 
 ![Terminal](docs/en/terminal.png)
 
-| SFTP | Status | Colours |
-|---|---|---|
-| ![SFTP](docs/en/files.png) | ![Status](docs/en/status.png) | ![Colours](docs/en/colours.png) |
+| SFTP | Status |
+|---|---|
+| ![SFTP](docs/en/files.png) | ![Status](docs/en/status.png) |
+
+| Colours | Settings |
+|---|---|
+| ![Colours](docs/en/colours.png) | ![Settings](docs/en/settings.png) |
+
+**On a phone**
+
+| Terminal | SFTP | Menu | Status |
+|---|---|---|---|
+| ![Terminal](docs/en/phone-terminal.png) | ![SFTP](docs/en/phone-files.png) | ![Menu](docs/en/phone-menu.png) | ![Status](docs/en/phone-status.png) |
 
 ## Features
 
 - **SSH** in tabs, with sessions saved in groups; password, private key or keyboard-interactive (server-side 2FA)
 - **Terminals survive** a closed page or a dropped connection for as long as you choose
-- **SFTP**: browse, upload (also drag and drop), download, rename, delete, sort by name, size or date
+- **SFTP**: browse, upload (also drag and drop), download, rename, delete, change permissions (also for everything in a folder), sort by name, size or date
 - **Tabs**: right-click (or long press) to close one, the others or all of them
 - **Status**: uptime, live charts for CPU, memory, network and temperature (where available), who is connected over SSH and from where, disks, processes and failed services, read over SSH with nothing to install on the (Linux) server
 - **Copy and paste** with any characters, also without HTTPS
@@ -84,6 +94,7 @@ The proxy must serve HTTPS: the login cookie issued through it is `Secure`.
 - Sessions and credentials are encrypted in `data/vault.json` (scrypt + AES-256-GCM). The key stays in memory only, so after a restart you have to log in again.
 - Saved passwords and keys are never sent back to the browser.
 - Server host keys are confirmed on first use, with a warning if they change.
+- By default you are signed out when the browser closes, or after 6 hours with the page closed: change the duration, or stay signed in, in Settings.
 - After 5 wrong passwords the address is locked out, for longer each time.
 - The container runs without privileges and with a read-only file system.
 

@@ -52,8 +52,11 @@ export function termView(session, tab, settings) {
   const setCtrl = v => { ctrl = v; bCtrl.setAttribute('aria-pressed', v); x.focus() }
   const key = (label, seq, name) => h('button', { 'aria-label': name || label, onpointerdown: e => e.preventDefault(), onclick: () => { input(typeof seq === 'function' ? seq() : seq); x.focus() } }, label)
   const arrow = c => () => (x.modes.applicationCursorKeysMode ? '\x1bO' : '\x1b[') + c
-  const keys = touch && h('div', { class: 'keys' }, key('Esc', '\x1b'), key('Tab', '\t'), bCtrl, key('↑', arrow('A'), tr('Su')), key('↓', arrow('B'), tr('Giù')), key('←', arrow('D'), tr('Sinistra')), key('→', arrow('C'), tr('Destra')), key('|', '|'), key('/', '/'), key('-', '-'), key('~', '~'),
-    h('button', { onclick: () => clip().then(t => { if (t) x.paste(t); x.focus() }).catch(() => toast(tr('Il browser non permette di incollare da qui'))) }, tr('Incolla')))
+  const keys = touch && h('div', { class: 'keys' },
+    // Due righe da sei, con le frecce come su una tastiera: tutto visibile senza scorrere
+    key('Esc', '\x1b'), key('Tab', '\t'), bCtrl, key('/', '/'), key('↑', arrow('A'), tr('Su')),
+    h('button', { onclick: () => clip().then(t => { if (t) x.paste(t); x.focus() }).catch(() => toast(tr('Il browser non permette di incollare da qui'))) }, tr('Incolla')),
+    key('|', '|'), key('~', '~'), key('-', '-'), key('←', arrow('D'), tr('Sinistra')), key('↓', arrow('B'), tr('Giù')), key('→', arrow('C'), tr('Destra')))
   const el = h('div', { class: 'view term' }, screen, note, keys)
 
   const resize = () => {
