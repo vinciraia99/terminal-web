@@ -1,0 +1,25 @@
+# La configurazione sta in .env (vedi .env.example) / Settings live in .env (see .env.example)
+services:
+  term:
+    build: .
+    image: term
+    container_name: term
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"   # padrone di ./data / owner of ./data
+    ports: ["${BIND:-0.0.0.0}:${PORT:-8098}:8098"]
+    environment:
+      ORIGINS: ${ORIGINS:?vedi .env.example}
+      PROXY_IPS: ${PROXY_IPS:-}
+      DIRECT_NET: ${DIRECT_NET:-}
+      TZ: ${TZ:-Europe/Rome}
+    volumes: ["./data:/data"]        # vault.json, cifrato con la password principale
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 220m
+    pids_limit: 64
+    logging: { driver: json-file, options: { max-size: 2m, max-file: "2" } }
+    networks: [term]
+networks:
+  term:
+    ipam: { config: [{ subnet: "${SUBNET:-172.30.98.0/24}" }] }

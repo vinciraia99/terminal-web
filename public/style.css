@@ -1,0 +1,121 @@
+:root { color-scheme: dark; --bg: #151e1d; --deep: #101716; --panel: #1c2726; --line: #2e3d3a; --text: #dbe5e1; --dim: #93a6a1; --accent: #6fd3b5; --ink: #0d1f1a; --hot: #ef7d78; --warm: #e2c06d; --warm-ink: #221a05; --term-bg: #101716 }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { height: 100% }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, sans-serif; display: grid; grid-template: auto minmax(0, 1fr) / 0 minmax(0, 1fr); height: 100dvh; overflow: hidden }
+body.side { grid-template-columns: 270px minmax(0, 1fr) }
+h1, h2, h3, p { margin: 0 }
+button, input, select, textarea { font: inherit; color: inherit }
+button { background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; white-space: nowrap }
+button:hover { background: var(--line) }
+button:disabled { opacity: .5; cursor: wait }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600 }
+button.danger { color: var(--hot) }
+button[aria-pressed=true] { background: var(--line); border-color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px }
+input, select, textarea { width: 100%; background: var(--deep); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px }
+input[type=checkbox] { width: auto }
+textarea { font: 12px/1.4 ui-monospace, monospace; resize: vertical }
+small { color: var(--dim); font-size: 13px }
+.icon { width: 1.15em; height: 1.15em; margin-right: 6px; vertical-align: -.22em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between }
+.row.end { justify-content: flex-end; margin-top: 18px }
+.left { margin-right: auto }
+.err { color: var(--hot); min-height: 1.45em; margin-top: 8px }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+.login { grid-column: 1 / -1; grid-row: 1 / -1; place-self: center; width: min(340px, calc(100vw - 32px)); display: grid; gap: 12px }
+.login h1 { font-size: 22px }
+
+header { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0 }
+.tabs { flex: 1; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none }
+.tab { display: flex; flex: none; border-radius: 6px; background: var(--bg) }
+.tab button { border: 0; padding: 6px 4px 6px 12px }
+.tab .x { padding: 6px 10px; color: var(--dim) }
+.tab:has([aria-selected=true]) { background: var(--line) }
+.tab [aria-selected=true] { color: var(--accent) }
+
+aside { grid-column: 1; grid-row: 2; overflow: hidden auto; background: var(--panel); border-right: 1px solid var(--line); visibility: hidden }
+.side aside { visibility: visible }
+aside > .row { padding: 12px }
+aside h1 { font-size: 17px }
+.list h2 { font-size: 13px; font-weight: 600; color: var(--dim); padding: 12px 12px 4px }
+.item { padding: 2px 6px 8px }
+.item .open { display: block; width: 100%; text-align: left; border: 0; padding: 6px }
+.item .open b, .item .open small { display: block; overflow: hidden; text-overflow: ellipsis }
+.item .acts { display: flex; gap: 4px; padding-left: 6px }
+.item .acts button { padding: 2px 8px; font-size: 13px; color: var(--dim) }
+
+main { grid-column: 2; grid-row: 2; position: relative; min-width: 0; min-height: 0 }
+.home { height: 100%; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 20px; text-align: center; color: var(--dim) }
+.view { position: absolute; inset: 0; display: flex; flex-direction: column; min-width: 0 }
+.term { background: var(--term-bg) }
+.screen { flex: 1; min-height: 0; margin: 6px 0 0 8px; overflow: hidden }
+.note { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 32px); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 20px; display: grid; gap: 12px; justify-items: center; text-align: center; z-index: 5 }
+.keys { display: flex; gap: 4px; overflow-x: auto; padding: 6px; background: var(--panel); scrollbar-width: none }
+.keys button { min-width: 42px; min-height: 40px; padding: 4px 10px }
+
+.bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--line) }
+.path { flex: 1 1 220px; width: auto; font-family: ui-monospace, monospace; font-size: 14px }
+.scroll { flex: 1; overflow: auto }
+.files.drop { outline: 2px dashed var(--accent); outline-offset: -6px }
+table { width: 100%; border-collapse: collapse }
+th { position: sticky; top: 0; background: var(--bg); text-align: left; font-size: 13px; color: var(--dim); font-weight: 600; padding: 8px 12px }
+th button { border: 0; padding: 0; font: inherit; color: inherit } th button:hover { background: none; color: var(--text) }
+th[aria-sort=ascending] button::after { content: ' ▲' } th[aria-sort=descending] button::after { content: ' ▼' }
+th[aria-sort=ascending], th[aria-sort=descending] { color: var(--accent) }
+.sort { display: none; width: auto }
+td { padding: 2px 12px; border-top: 1px solid var(--panel) }
+tbody tr:hover { background: var(--panel) }
+.num, .date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--dim) }
+.num { text-align: right }
+.name { border: 0; padding: 6px 0; text-align: left; white-space: normal; overflow-wrap: anywhere }
+.name:hover { background: none; text-decoration: underline }
+.name.dir { color: var(--accent) }
+td.acts { text-align: right; white-space: nowrap }
+td.acts button { border-color: transparent; padding: 4px 8px; font-size: 13px }
+.empty { padding: 20px; color: var(--dim) }
+.empty:empty { display: none }
+.jobs div { display: flex; gap: 10px; align-items: center; padding: 6px 12px; background: var(--panel) }
+.jobs span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+progress { accent-color: var(--accent); width: 30% }
+
+.dash { overflow: auto; padding: 16px; gap: 14px }
+.sub { color: var(--dim) }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); align-items: start }
+.card { background: var(--panel); border-radius: 8px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0 }
+.card h3 { font-size: 14px; font-weight: 600; color: var(--dim) }
+.big { font-size: 24px; font-variant-numeric: tabular-nums; line-height: 1.2 }
+.meter { height: 6px; border-radius: 3px; background: var(--deep); overflow: hidden }
+.meter i { display: block; height: 100%; background: var(--accent) }
+.meter.warm i { background: var(--warm) } .meter.hot i { background: var(--hot) }
+.hot { color: var(--hot) }
+.disk { display: grid; gap: 4px } .disk p { display: flex; justify-content: space-between; gap: 10px } .disk b { font-weight: 500; overflow-wrap: anywhere } .disk span { white-space: nowrap; color: var(--dim) }
+dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px } dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } dd { margin: 0; font-variant-numeric: tabular-nums }
+.card ul { margin: 0; padding-left: 18px }
+
+dialog { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 20px }
+dialog::backdrop { background: #0009 }
+dialog h2 { font-size: 18px; margin-bottom: 12px }
+.field { display: grid; gap: 4px; margin-top: 10px } .field > span { font-size: 13px; color: var(--dim) }
+.check { display: flex; gap: 8px; align-items: center; margin-top: 8px }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .two.wide { grid-template-columns: 1fr 100px }
+.color { display: flex; gap: 8px; align-items: center; min-width: 0 }
+.color input { flex: none; width: 38px; height: 30px; padding: 2px; cursor: pointer }
+.colors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 8px 0 }
+dialog h3 { font-size: 15px; margin-top: 16px } summary { cursor: pointer; padding: 6px 0 }
+.warn { color: var(--warm) } .warn:empty { display: none }
+.side-dialog { margin-right: 16px } .side-dialog::backdrop { background: none }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px); background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 10px 16px; z-index: 50 }
+.toast.bad { border-color: var(--hot) }
+.offline { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); background: var(--warm); color: var(--warm-ink); padding: 6px 14px; border-radius: 6px; z-index: 40 }
+
+@media (max-width: 760px) {
+  body.side { grid-template-columns: 0 minmax(0, 1fr) }
+  aside { position: fixed; top: 50px; bottom: 0; left: 0; width: min(300px, 86vw); z-index: 20 }
+  header { padding: 6px; gap: 4px } header > button { padding: 6px 8px; font-size: 13px }
+  .date { display: none } .sort { display: block } td, th { padding-inline: 8px }
+  .item .acts button { padding: 6px 10px }
+  input, select { font-size: 16px }
+}
