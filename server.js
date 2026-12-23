@@ -1,4 +1,4 @@
-// Terminale web: SSH a schede, file SFTP e stato dei server. Tutto sotto /term/.
+// Terminale web: SSH a schede, file SFTP e stato dei server. Tutto sotto BASE_PATH (di base /term).
 import http from 'node:http'
 import net from 'node:net'
 import fs from 'node:fs'
@@ -9,7 +9,8 @@ import * as vault from './vault.js'
 import { Terminals, Pool } from './ssh.js'
 import { rpc } from './rpc.js'
 
-const BASE = '/term'
+const BASE = '/' + (process.env.BASE_PATH || 'term').replace(/^\/+|\/+$/g, '')
+if (!/^(\/[\w-]+)+$/.test(BASE)) throw new Error('BASE_PATH non valido: ' + BASE)
 const PORT = Number(process.env.PORT || 8098)
 const ORIGINS = (process.env.ORIGINS || 'http://localhost:8098').split(',')
 const PEERS = (process.env.PROXY_IPS || '').split(',').filter(Boolean)   // il proxy: solo a lui si crede per l'IP del visitatore
@@ -151,10 +152,10 @@ const server = http.createServer(async (req, res) => {
   try {
     if (!peerOk(req)) return req.socket.destroy()
     const url = new URL(req.url, 'http://x')
+    if (url.pathname === '/health') { res.writeHead(200); return res.end('ok') }
     if (url.pathname === BASE || url.pathname === '/') { res.writeHead(302, { Location: BASE + '/' }); return res.end() }
     if (!url.pathname.startsWith(BASE + '/')) { res.writeHead(404); return res.end() }
     const p = url.pathname.slice(BASE.length)
-    if (p === '/health') { res.writeHead(200); return res.end('ok') }
     if (p.startsWith('/api/')) return await api(req, res, url, p.slice(5))
     const f = files.get(p)
     if (!f || (req.method !== 'GET' && req.method !== 'HEAD')) { res.writeHead(404, HEAD); return res.end() }

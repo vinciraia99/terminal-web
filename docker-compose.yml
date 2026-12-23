@@ -9,6 +9,7 @@ services:
     ports: ["${BIND:-0.0.0.0}:${PORT:-8098}:8098"]
     environment:
       ORIGINS: ${ORIGINS:?vedi .env.example}
+      BASE_PATH: ${BASE_PATH:-/term}
       PROXY_IPS: ${PROXY_IPS:-}
       DIRECT_NET: ${DIRECT_NET:-}
       TZ: ${TZ:-Europe/Rome}

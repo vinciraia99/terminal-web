@@ -59,7 +59,7 @@ export const size = n => { if (n < 1024) return Math.round(n) + ' B'; const u = 
 export const link = {
   ws: null, n: 0, wait: new Map(), on: {}, stop: false,
   open() {
-    const ws = this.ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/term/ws')
+    const ws = this.ws = new WebSocket(new URL('ws', location.href).href.replace(/^http/, 'ws'))
     ws.onopen = () => { this.tries = 0; this.on.up?.() }
     ws.onmessage = ({ data }) => {
       const m = JSON.parse(data)

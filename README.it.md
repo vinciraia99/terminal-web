@@ -45,6 +45,7 @@ Apri <http://localhost:8098> e scegli **subito** la password principale: finché
 | `ORIGINS` | Indirizzi da cui apri la pagina, separati da virgola, es. `https://example.com,http://192.168.1.10:8098` |
 | `DIRECT_NET` | Reti che possono collegarsi direttamente, separate da virgola, es. `192.168.1.0/24` |
 | `PROXY_IPS` | IP del reverse proxy; solo a lui si crede per l'intestazione `X-Real-IP` |
+| `BASE_PATH` | Percorso della pagina (di base `/term`) |
 | `PUID`, `PGID` | Utente padrone di `./data` |
 | `PORT`, `BIND` | Porta e indirizzo pubblicati (di base `8098`, `0.0.0.0`) |
 | `SUBNET` | Sottorete della rete Docker (di base `172.30.98.0/24`) |
@@ -56,7 +57,7 @@ Dopo una modifica: `docker compose up -d`.
 
 ## Dietro un reverse proxy
 
-La pagina sta sotto `/term/`. Esempio per nginx:
+La pagina sta sotto `/term/` (si cambia con `BASE_PATH`). Esempio per nginx:
 
 ```nginx
 location ^~ /term/ {
