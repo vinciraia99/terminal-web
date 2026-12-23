@@ -13,10 +13,10 @@ const theme = (name, ui, main, ansi) => {
   return { name, ui: zip(UI, ui), term: { ...zip(MAIN, main), ...zip(ANSI, ansi) } }
 }
 const THEMES = {
+  dracula: theme('Dracula', '282a36 21222c 44475a f8f8f2 a6acc8 bd93f9', '282a36 f8f8f2 f8f8f2 44475a', '21222c ff5555 50fa7b f1fa8c bd93f9 ff79c6 8be9fd f8f8f2 6272a4 ff6e6e 69ff94 ffffa5 d6acff ff92df a4ffff ffffff'),
   base: theme(tr('Originale'), '151e1d 1c2726 2e3d3a dbe5e1 93a6a1 6fd3b5', '101716 dbe5e1 6fd3b5 35514b', '1c2524 ef7d78 7fcf8f e2c06d 79a8ea c896dd 6fd3cf dbe5e1 6b7d79 ff9d97 9fe6ac f4d88e 9cc1f6 dfb3f0 95e8e4 ffffff'),
   light: theme(tr('Chiaro'), 'f6f8f7 e9eeec c9d3cf 1d2826 55655f 0d6e57', 'ffffff 1d2826 0d6e57 b9ddd2', '1d2826 b3261e 1f7a33 8a6100 1f5fbf 8a3a9e 0f7378 6b7773 4c5a56 d0382f 2b9444 a67700 3b7ae0 a653bb 168c92 3d4a46'),
   black: theme(tr('Nero'), '000000 0e0e0e 2b2b2b e6e6e6 9a9a9a 6cb2ff', '000000 e6e6e6 6cb2ff 27476b', '1a1a1a ff6b68 5fd068 e5c04f 6cb2ff d58cf0 4fd0d6 d6d6d6 737373 ff928f 8ae691 f5d876 9accff e6b3f7 86e6ea ffffff'),
-  dracula: theme('Dracula', '282a36 21222c 44475a f8f8f2 a6acc8 bd93f9', '282a36 f8f8f2 f8f8f2 44475a', '21222c ff5555 50fa7b f1fa8c bd93f9 ff79c6 8be9fd f8f8f2 6272a4 ff6e6e 69ff94 ffffa5 d6acff ff92df a4ffff ffffff'),
   nord: theme('Nord', '2e3440 3b4252 4c566a eceff4 b3bccc 88c0d0', '2e3440 d8dee9 d8dee9 4c566a', '3b4252 bf616a a3be8c ebcb8b 81a1c1 b48ead 88c0d0 e5e9f0 616e88 d0757e b4d09c f3d9a0 94b3d2 c5a0bf 8fbcbb eceff4'),
   gruvbox: theme('Gruvbox', '282828 32302f 504945 ebdbb2 bdae93 fabd2f', '282828 ebdbb2 ebdbb2 504945', '3c3836 cc241d 98971a d79921 458588 b16286 689d6a a89984 928374 fb4934 b8bb26 fabd2f 83a598 d3869b 8ec07c ebdbb2'),
   soldark: theme(tr('Solarized scuro'), '002b36 073642 1c4e5a c3cfcf 93a1a1 2aa198', '002b36 93a1a1 93a1a1 0f4a59', '073642 dc322f 859900 b58900 268bd2 d33682 2aa198 eee8d5 586e75 cb4b16 9bb000 d0a000 4fa6e0 6c71c4 3fbdb3 fdf6e3'),
@@ -27,7 +27,7 @@ const lum = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05) }
 
 function load() {
-  const s = local.get('colors', {}), id = Object.hasOwn(THEMES, s?.id) ? s.id : 'base', t = THEMES[id]
+  const s = local.get('colors', {}), id = Object.hasOwn(THEMES, s?.id) ? s.id : 'dracula', t = THEMES[id]
   const merge = (base, o) => Object.fromEntries(Object.entries(base).map(([k, v]) => [k, HEX.test(o?.[k]) ? o[k] : v]))
   return { id, ui: merge(t.ui, s?.ui), term: merge(t.term, s?.term) }
 }
