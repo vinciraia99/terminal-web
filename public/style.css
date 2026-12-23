@@ -20,7 +20,10 @@ small { color: var(--dim); font-size: 13px }
 .icon { width: 1.15em; height: 1.15em; margin-right: 6px; vertical-align: -.22em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
 .row { display: flex; gap: 8px; align-items: center; justify-content: space-between }
-.row.end { justify-content: flex-end; margin-top: 18px }
+.row.end { justify-content: flex-end; flex-wrap: wrap; margin-top: 18px }
+.gos { display: grid; margin-top: 18px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.go { display: flex; align-items: center; gap: 10px; border: 0; border-radius: 0; padding: 10px 12px; text-align: left; white-space: normal } .go + .go { border-top: 1px solid var(--line) }
+.go span { flex: 1 } .go small { display: block } .go .icon { margin: 0; color: var(--dim) } .go .icon:first-child { width: 1.4em; height: 1.4em; color: var(--accent) } .go:focus-visible { outline-offset: -2px }
 .left { margin-right: auto }
 .err { color: var(--hot); min-height: 1.45em; margin-top: 8px }
 .pre { white-space: pre-wrap; overflow-wrap: anywhere }
@@ -43,6 +46,7 @@ aside { grid-column: 1; grid-row: 2; overflow: hidden auto; background: var(--pa
 .side aside { visibility: visible }
 aside > .row { padding: 12px }
 aside h1 { font-size: 17px }
+.more { display: none }
 .list h2 { font-size: 13px; font-weight: 600; color: var(--dim); padding: 12px 12px 4px }
 .item { padding: 2px 6px 8px }
 .item .open { display: block; width: 100%; text-align: left; border: 0; padding: 6px }
@@ -133,6 +137,10 @@ dialog h3 { font-size: 15px; margin-top: 16px } summary { cursor: pointer; paddi
   body.side { grid-template-columns: 0 minmax(0, 1fr) }
   aside { position: fixed; top: 50px; bottom: 0; left: 0; width: min(300px, 86vw); z-index: 20 }
   header { padding: 6px; gap: 4px } header > button { padding: 6px 8px; font-size: 13px }
+  header .top { display: none }
+  .row.end .left { flex: 1 0 100% }
+  aside { display: flex; flex-direction: column } .list { flex: 1 0 auto }
+  .more { display: flex; gap: 8px; position: sticky; bottom: 0; padding: 12px; background: var(--panel); border-top: 1px solid var(--line) } .more button { flex: 1 }
   .charts { grid-template-columns: minmax(0, 1fr) }
   .date { display: none } .sort { display: block } td, th { padding-inline: 8px }
   .item .acts button { padding: 6px 10px }

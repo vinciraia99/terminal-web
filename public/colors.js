@@ -1,5 +1,5 @@
 // Colori di terminale e interfaccia: temi pronti e modifiche libere, salvati solo in questo browser
-import { h, dialog, field, local } from './lib.js'
+import { h, dialog, field, local, icon } from './lib.js'
 import { tr } from './i18n.js'
 
 const UI = { bg: tr('Sfondo'), panel: tr('Pannelli'), line: tr('Bordi'), text: tr('Testo'), dim: tr('Testo secondario'), accent: tr('Accento') }
@@ -68,6 +68,6 @@ export async function colorsDialog() {
   choose.value = draft.id
   const body = h('div', {}, field(tr('Tema di partenza'), choose), h('h3', {}, tr('Interfaccia')), grid('ui', UI), h('h3', {}, tr('Terminale')), grid('term', MAIN),
     h('details', {}, h('summary', {}, tr('I 16 colori dei programmi')), grid('term', ANSI)), warn, h('small', {}, tr('Vedi subito il risultato. I colori valgono solo per questo browser.')))
-  const ok = await dialog({ title: tr('Colori'), yes: tr('Salva'), className: 'side-dialog', extra: () => h('button', { type: 'button', class: 'left', onclick: () => set(choose.value) }, tr('Ripristina il tema')) }, body, () => { local.set('colors', draft) })
+  const ok = await dialog({ title: tr('Colori'), yes: tr('Salva'), className: 'side-dialog', extra: () => h('button', { type: 'button', class: 'left', onclick: () => set(choose.value) }, icon('reload'), tr('Ripristina il tema')) }, body, () => { local.set('colors', draft) })
   if (!ok) apply(before)
 }

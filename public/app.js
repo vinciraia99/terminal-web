@@ -35,9 +35,11 @@ function login(setup) {
 // ---- Pagina ----
 function shell() {
   document.title = tr('Terminale')
-  const side = h('aside', {}, h('div', { class: 'row' }, h('h1', {}, tr('Sessioni')), h('button', { class: 'primary', onclick: () => edit() }, icon('plus'), tr('Nuova'))), nav)
+  // Su telefono Impostazioni ed Esci stanno in fondo al menu, così la barra resta alle schede
+  const buttons = where => [h('button', { class: where, onclick: () => { if (innerWidth <= 760) document.body.classList.remove('side'); options() } }, icon('gear'), h('span', {}, tr('Impostazioni'))), h('button', { class: where, onclick: exit }, icon('exit'), h('span', {}, tr('Esci')))]
+  const side = h('aside', {}, h('div', { class: 'row' }, h('h1', {}, tr('Sessioni')), h('button', { class: 'primary', onclick: () => edit() }, icon('plus'), tr('Nuova'))), nav, h('div', { class: 'more' }, buttons()))
   const menu = h('button', { class: 'menu', 'aria-label': tr('Mostra o nascondi le sessioni'), onclick: () => document.body.classList.toggle('side') }, '☰')
-  document.body.replaceChildren(h('header', {}, menu, strip, h('button', { onclick: options }, icon('gear'), h('span', {}, tr('Impostazioni'))), h('button', { onclick: exit }, icon('exit'), h('span', {}, tr('Esci')))), side, stage, offline)
+  document.body.replaceChildren(h('header', {}, menu, strip, buttons('top')), side, stage, offline)
   if (innerWidth > 760) document.body.classList.add('side')
   link.on = {
     out: m => tabs.find(t => t.termId === m.id)?.view.out(m.d),
@@ -107,7 +109,7 @@ async function edit(s = {}) {
   const del = s.id && (close => h('button', { type: 'button', class: 'danger left', onclick: async () => {
     if (!await confirmBox(tr('Eliminare la sessione?'), tr('{0}\n\nSi cancellano anche le credenziali salvate qui. Sul server non cambia niente.', s.name), tr('Elimina'))) return
     try { sessions = await link.call('deleteSession', s.id); drawNav(); close() } catch (e) { toast(e.message) }
-  } }, tr('Elimina')))
+  } }, icon('trash'), tr('Elimina')))
   await dialog({ title: s.id ? tr('Modifica sessione') : tr('Nuova sessione'), yes: tr('Salva'), extra: del }, h('div', {},
     h('div', { class: 'two' }, field(tr('Nome'), f.name), field(tr('Gruppo'), f.group)), h('datalist', { id: 'groups' }, [...new Set(sessions.map(x => x.group).filter(Boolean))].map(g => h('option', { value: g }))),
     h('div', { class: 'two wide' }, field(tr('Server'), f.host), field(tr('Porta'), f.port)), h('div', { class: 'two' }, field(tr('Utente'), f.user), field(tr('Accesso con'), f.auth)), byPw, byKey),
@@ -124,8 +126,11 @@ async function options() {
   const n = h('input', { type: 'number', min: 0, max: 525600, step: 1, required: true, value: k / u }), unit = h('select', { 'aria-label': tr('Unità') }, UNITS.map(([m, t]) => h('option', { value: m }, t)))
   unit.value = u
   const font = h('input', { type: 'number', min: 8, max: 32, required: true, value: settings.fontSize })
-  await dialog({ title: tr('Impostazioni'), yes: tr('Salva'), extra: close => h('div', { class: 'row left' }, h('button', { type: 'button', onclick: () => { close(); colorsDialog() } }, tr('Colori')), h('button', { type: 'button', onclick: () => { close(); password() } }, tr('Cambia password'))) }, h('div', {},
-    h('div', { class: 'two' }, field(tr('Terminali attivi a pagina chiusa'), n), field(tr('Unità'), unit)), h('small', {}, tr('Dopo questo tempo senza nessuno collegato, i terminali si chiudono. 0 = subito.')), field(tr('Grandezza del testo'), font, tr('Vale solo per questo browser.'))),
+  // Colori e password hanno una finestra loro: qui solo le voci per aprirle
+  const go = (name, label, hint, open) => h('button', { type: 'button', class: 'go', onclick: e => { e.currentTarget.closest('dialog').close(); open() } }, icon(name), h('span', {}, label, h('small', {}, hint)), icon('next'))
+  await dialog({ title: tr('Impostazioni'), yes: tr('Salva') }, h('div', {},
+    h('div', { class: 'two' }, field(tr('Terminali attivi a pagina chiusa'), n), field(tr('Unità'), unit)), h('small', {}, tr('Dopo questo tempo senza nessuno collegato, i terminali si chiudono. 0 = subito.')), field(tr('Grandezza del testo'), font, tr('Vale solo per questo browser.')),
+    h('div', { class: 'gos' }, go('palette', tr('Colori'), tr('Tema e colori di pagina e terminale'), colorsDialog), go('lock', tr('Cambia password'), tr('Quella con cui entri in questa pagina'), password))),
   async () => { const size = Number(font.value); settings = { ...await link.call('saveSettings', { keepMinutes: n.value * unit.value }), fontSize: size }; local.set('font', size); tabs.forEach(t => t.view.font?.(settings.fontSize)) })
 }
 async function password() {
