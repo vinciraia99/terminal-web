@@ -15,8 +15,10 @@ echo '@load'; cat /proc/loadavg /proc/uptime
 echo '@mem'; grep -E '^(MemTotal|MemAvailable|SwapTotal|SwapFree):' /proc/meminfo
 echo '@net'; tail -n +3 /proc/net/dev
 echo '@temp'; for z in /sys/class/thermal/thermal_zone*; do [ -r $z/temp ] && echo "$(cat $z/type) $(cat $z/temp 2>/dev/null)"; done
+[ -r /sys/class/thermal/thermal_zone0/temp ] || for t in /sys/class/hwmon/hwmon*/temp1_input; do [ -r $t ] && echo "$(cat \${t%/*}/name) $(cat $t 2>/dev/null)"; done
 echo '@disk'; df -kP 2>/dev/null | tail -n +2
 echo '@proc'; ps -eo pid,pcpu,pmem,comm --sort=-pcpu 2>/dev/null | head -9 | tail -n +2
+echo '@who'; command -v who >/dev/null && { echo ok; who 2>/dev/null; }
 echo '@failed'; systemctl --failed --no-legend --plain 2>/dev/null | head -20
 echo '@end'
 `

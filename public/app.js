@@ -144,7 +144,8 @@ function openTab(s, kind, termId = null) {
   if (same) return select(same)
   const t = { session: s, kind, termId }
   t.view = kind === 'term' ? termView(s, t, settings) : kind === 'files' ? filesView(s) : dashView(s)
-  t.el = h('div', { class: 'tab' }, h('button', { role: 'tab', onclick: () => select(t) }, icon(kind), s.name, kind !== 'term' && h('small', {}, ' ' + KINDS[kind])), h('button', { class: 'x', 'aria-label': tr('Chiudi {0}', s.name), onclick: () => closeTab(t) }, '×'))
+  t.el = h('div', { class: 'tab' }, h('button', { role: 'tab', onclick: () => select(t) }, icon(kind), s.name, kind !== 'term' && h('small', {}, ' ' + KINDS[kind])), h('button', { class: 'x', 'aria-label': tr('Chiudi {0}', s.name), onclick: () => closeTabs([t]) }, '×'))
+  menuOn(t)
   if (!tabs.length) stage.replaceChildren()
   tabs.push(t); strip.append(t.el); stage.append(t.view.el); select(t)
 }
@@ -154,11 +155,46 @@ function select(t) {
   for (const x of tabs) { x.view.el.hidden = x !== t; x.el.firstChild.setAttribute('aria-selected', x === t) }
   t.el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); t.view.show()
 }
-async function closeTab(t) {
-  if (t.termId && !await confirmBox(tr('Chiudere il terminale?'), '', tr('Chiudi'))) return
-  const i = tabs.indexOf(t)
-  if (i < 0) return
-  tabs.splice(i, 1); t.view.close(); t.el.remove(); t.view.el.remove()
-  if (active === t) { active = null; tabs.length ? select(tabs[Math.min(i, tabs.length - 1)]) : home() }
+// Chiude una o più schede con una conferma sola. next: quella da mostrare se sparisce l'attiva
+async function closeTabs(list, next) {
+  const n = list.filter(t => t.termId).length
+  if (n && !await confirmBox(n === 1 ? tr('Chiudere il terminale?') : tr('Chiudere {0} terminali?', n), '', tr('Chiudi'))) return
+  const i = tabs.indexOf(active)
+  for (const t of list) {
+    if (!tabs.includes(t)) continue
+    tabs.splice(tabs.indexOf(t), 1); t.view.close(); t.el.remove(); t.view.el.remove()
+  }
+  if (active && !tabs.includes(active)) { active = null; tabs.length ? select(tabs.includes(next) ? next : tabs[Math.min(i, tabs.length - 1)]) : home() }
+}
+// Menu della scheda: tasto destro, tasto Menu o pressione lunga
+let closeMenu = null
+function tabMenu(t) {
+  closeMenu?.()
+  const entry = (text, list, next) => h('button', { type: 'button', role: 'menuitem', disabled: !list.length, onclick: () => { done(); closeTabs(list, next) } }, text)
+  const el = h('div', { class: 'tabmenu', role: 'menu' }, entry(tr('Chiudi'), [t]), entry(tr('Chiudi le altre'), tabs.filter(x => x !== t), t), entry(tr('Chiudi tutte'), [...tabs]))
+  const outside = e => { if (!el.contains(e.target)) done() }
+  const keys = e => {
+    if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); done(); t.el.firstChild.focus() }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
+    if (step) { e.preventDefault(); const b = [...el.querySelectorAll('button:enabled')]; b[(b.indexOf(document.activeElement) + step + b.length) % b.length].focus() }
+  }
+  const done = () => { el.remove(); closeMenu = null; removeEventListener('pointerdown', outside, true); removeEventListener('blur', done); removeEventListener('resize', done) }
+  closeMenu = done
+  el.addEventListener('keydown', keys); el.addEventListener('contextmenu', e => e.preventDefault())
+  document.body.append(el)
+  const r = t.el.getBoundingClientRect()
+  el.style.top = r.bottom + 4 + 'px'; el.style.left = Math.max(8, Math.min(r.left, innerWidth - el.offsetWidth - 8)) + 'px'
+  addEventListener('pointerdown', outside, true); addEventListener('blur', done); addEventListener('resize', done)
+  el.querySelector('button').focus()
+}
+function menuOn(t) {
+  let timer, held = false
+  const stop = () => clearTimeout(timer)
+  t.el.addEventListener('contextmenu', e => { e.preventDefault(); stop(); if (!held) tabMenu(t) })
+  // Safari su iPhone non manda contextmenu: la pressione lunga la contiamo noi
+  t.el.addEventListener('pointerdown', e => { held = false; stop(); if (e.pointerType === 'touch') timer = setTimeout(() => { held = true; tabMenu(t) }, 500) })
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) t.el.addEventListener(n, stop)
+  // Il tocco che ha aperto il menu non deve anche scegliere o chiudere la scheda
+  t.el.addEventListener('click', e => { if (held) { held = false; e.preventDefault(); e.stopPropagation() } }, true)
 }
 start()

@@ -14,7 +14,7 @@ const EN = {
   'Uscire?': 'Sign out?', 'Il terminale aperto resta attivo sul server per il tempo scelto nelle impostazioni.': 'The open terminal stays alive on the server for the time chosen in the settings.',
   'I {0} terminali aperti restano attivi sul server per il tempo scelto nelle impostazioni.': 'The {0} open terminals stay alive on the server for the time chosen in the settings.',
   'Scegli una sessione dall’elenco per aprire il terminale.': 'Pick a session from the list to open its terminal.', 'Non c’è ancora nessuna sessione.': 'There are no sessions yet.', 'Aggiungi il primo server': 'Add your first server',
-  'Chiudere il terminale?': 'Close the terminal?',
+  'Chiudere il terminale?': 'Close the terminal?', 'Chiudere {0} terminali?': 'Close {0} terminals?', 'Chiudi le altre': 'Close others', 'Chiudi tutte': 'Close all',
   // Sessioni
   'Modifica': 'Edit', 'Modifica sessione': 'Edit session', 'Nuova sessione': 'New session', 'Nome': 'Name', 'Gruppo': 'Group', 'Server': 'Server', 'Porta': 'Port', 'Utente': 'User', 'Accesso con': 'Sign in with',
   'Chiave privata': 'Private key', 'es. Raspberry': 'e.g. Raspberry', 'salvata': 'saved', 'Lascia vuoto per tenere quella salvata.': 'Leave empty to keep the saved one.', 'Lascia vuoto per scriverla a ogni collegamento.': 'Leave empty to type it at every connection.',
@@ -35,8 +35,8 @@ const EN = {
   'Incolla': 'Paste', 'Invia al terminale': 'Send to terminal', 'Tieni premuto qui e scegli Incolla': 'Press and hold here, then choose Paste', 'Il browser non permette di copiare': 'The browser does not allow copying', 'Il browser non permette di incollare da qui': 'The browser does not allow pasting from here',
   'Su': 'Up', 'Giù': 'Down', 'Sinistra': 'Left', 'Destra': 'Right', 'Ricollega': 'Reconnect', 'Mi collego a {0}…': 'Connecting to {0}…', 'Sessione terminata.': 'Session ended.',
   // Stato
-  'Questo server non fornisce i dati: serve Linux': 'This server does not provide the data: Linux is required', 'Leggo i dati…': 'Reading data…', 'acceso da {0}': 'up {0}', '{0} g {1} h': '{0} d {1} h', '{0} core · carico {1}': '{0} cores · load {1}', '{0} di {1}': '{0} of {1}', 'Swap {0} di {1}': 'Swap {0} of {1}',
-  'Processore': 'Processor', 'Memoria': 'Memory', 'Rete': 'Network', 'Temperature': 'Temperatures', 'Dischi': 'Disks', 'Processi più attivi': 'Busiest processes', 'Servizi in errore': 'Failed services',
+  'Questo server non fornisce i dati: serve Linux': 'This server does not provide the data: Linux is required', 'Leggo i dati…': 'Reading data…', 'Acceso da': 'Uptime', 'Collegati via SSH': 'Connected over SSH', 'nessuno': 'nobody', 'Chi è collegato': 'Who is connected', 'dal {0}': 'since {0}', 'adesso': 'now', '{0} s fa': '{0} s ago', '{0} min fa': '{0} min ago', 'min {0} · max {1}': 'min {0} · max {1}', 'Temperatura': 'Temperature', 'alta': 'high', 'molto alta': 'very high', '{0} g {1} h': '{0} d {1} h', '{0} core · carico {1}': '{0} cores · load {1}', '{0} di {1}': '{0} of {1}', 'Swap {0} di {1}': 'Swap {0} of {1}',
+  'Processore': 'Processor', 'Memoria': 'Memory', 'Rete in entrata': 'Network in', 'Rete in uscita': 'Network out', 'Temperature': 'Temperatures', 'Dischi': 'Disks', 'Processi più attivi': 'Busiest processes', 'Servizi in errore': 'Failed services',
   // Colori
   'Colori': 'Colours', 'Tema di partenza': 'Starting theme', 'Interfaccia': 'Interface', 'I 16 colori dei programmi': 'The 16 program colours', 'Ripristina il tema': 'Reset to theme', 'Vedi subito il risultato. I colori valgono solo per questo browser.': 'Changes show immediately. Colours apply to this browser only.',
   'Sfondo': 'Background', 'Pannelli': 'Panels', 'Bordi': 'Borders', 'Testo': 'Text', 'Testo secondario': 'Secondary text', 'Accento': 'Accent', 'Cursore': 'Cursor', 'Selezione': 'Selection',

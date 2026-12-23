@@ -15,7 +15,8 @@ A lightweight, self-hosted SSH client that runs in the browser: terminals in tab
 - **SSH** in tabs, with sessions saved in groups; password, private key or keyboard-interactive (server-side 2FA)
 - **Terminals survive** a closed page or a dropped connection for as long as you choose
 - **SFTP**: browse, upload (also drag and drop), download, rename, delete, sort by name, size or date
-- **Status**: CPU, memory, network, temperatures, disks, processes and failed services, read over SSH with nothing to install on the (Linux) server
+- **Tabs**: right-click (or long press) to close one, the others or all of them
+- **Status**: uptime, live charts for CPU, memory, network and temperature (where available), who is connected over SSH and from where, disks, processes and failed services, read over SSH with nothing to install on the (Linux) server
 - **Copy and paste** with any characters, also without HTTPS
 - **Colours**: ready-made themes, then every colour of the interface and the terminal (16 ANSI ones included) is yours to change; colours and text size are kept per browser
 - Works on phones, with a row of extra keys

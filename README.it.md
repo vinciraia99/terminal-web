@@ -15,7 +15,8 @@ Un client SSH leggero da ospitare in casa e usare dal browser: terminali a sched
 - **SSH** a schede, con le sessioni salvate in gruppi; password, chiave privata o keyboard-interactive (2FA del server)
 - **I terminali restano vivi** se chiudi la pagina o cade la linea, per il tempo che scegli
 - **SFTP**: sfoglia, carica (anche trascinando), scarica, rinomina, elimina, ordina per nome, dimensione o data
-- **Stato**: processore, memoria, rete, temperature, dischi, processi e servizi in errore, letti via SSH senza installare niente sul server (Linux)
+- **Schede**: tasto destro (o pressione lunga) per chiuderne una, le altre o tutte
+- **Stato**: tempo di accensione, grafici dal vivo di processore, memoria, rete e temperatura (dove c'è), chi è collegato via SSH e da dove, dischi, processi e servizi in errore, letti via SSH senza installare niente sul server (Linux)
 - **Copia e incolla** con qualsiasi carattere, anche senza HTTPS
 - **Colori**: temi pronti, poi ogni colore di interfaccia e terminale (compresi i 16 ANSI) si cambia a piacere; colori e grandezza del testo valgono per il singolo browser
 - Funziona da telefono, con una riga di tasti in più
